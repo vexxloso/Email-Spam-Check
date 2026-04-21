@@ -1,0 +1,43 @@
+-Valid Sender Information:
+
+Use a recognizable and legitimate sender email address. Avoid generic or suspicious sender names.
+Ensure that the “From” field accurately represents your organization or brand.
+
+-Clear Subject Line:
+
+Write a subject line that reflects the email’s purpose concisely.
+Avoid misleading or clickbait-style subject lines.
+Do not end a subject with a question mark or space.
+Do not use only uppercase letters.
+Do not use the words like Test/Testing in the subject.
+
+-Structured Email Body:
+
+Organize your email content into paragraphs or sections.
+Use headings, bullet points, and numbered lists to improve readability.
+Do not use the introduction at the beginning of the email.
+Do not use too many special symbols, especially at the beginning or at the end of the sentence.
+Your messages should contain at least 5-6 sentences with full words (without random sequences of letters) and it has to be different every time (otherwise, email providers may treat it as mass mailing).
+
+-Signature and Contact Information:
+
+Include a professional email signature with your name, job title, and contact details.
+A well-formatted signature adds credibility to your email.
+
+-Avoid Excessive Links and Attachments:
+
+Limit the number of hyperlinks in your email.
+Attachments should be relevant and necessary; avoid overloading the email with files.
+Be careful with the images. It is recommended not to send emails with images only. Make sure you have no less than two strings of text to every image and your images are optimized.
+Do not use shortened URLs. Those are often used by spammers to hide their real URLs.
+Avoid some types of attachments like .exe, .zip, .swf. It is okay to use .jpg, .gif, .png and .pdf.
+
+-Unsubscribe Option:
+
+The email should be identified as an ad if that is what you are sending.
+Include an easy-to-find unsubscribe link. Compliance with anti-spam regulations is crucial. Honoring unsubscribe requests builds trust with recipients.
+
+-Plain Text Version Alongside HTML:
+
+Some email clients may not render HTML properly. Including a plain text version ensures accessibility for all recipients.
+If it is possible, avoid different colors of the fonts.

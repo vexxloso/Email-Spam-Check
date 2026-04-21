@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spam Check Preflight</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --line: #d9e2ef;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --blue: #2f6fed;
+      --green: #118a45;
+      --amber: #b7791f;
+      --red: #c53030;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #edf3fb 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .window, .result {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .titlebar .status {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .compose {
+      padding: 14px 18px 18px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #edf2f7;
+      min-height: 48px;
+    }
+
+    .row:last-of-type {
+      border-bottom: 0;
+    }
+
+    .label {
+      color: #707b8a;
+      font-size: 13px;
+      font-weight: 600;
+      padding-left: 2px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      padding: 12px 0;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: #9aa4b2;
+    }
+
+    .textarea {
+      min-height: 300px;
+      resize: vertical;
+      line-height: 1.55;
+      padding-top: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 0 0;
+    }
+
+    .chip, .btn, .ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ghost {
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 14px;
+    }
+
+    .field {
+      border: 1px solid #edf2f7;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fcfdff;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font: inherit;
+      color: var(--text);
+    }
+
+    .result {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-body {
+      padding: 16px 18px 18px;
+    }
+
+    .scorecard {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfdff;
+      margin-bottom: 16px;
+    }
+
+    .score {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .score.low { background: var(--green); }
+    .score.medium { background: var(--amber); }
+    .score.high { background: var(--red); }
+
+    .headline {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .subtext {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .section {
+      margin-top: 16px;
+    }
+
+    .section h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+    }
+
+    .warning {
+      border: 1px solid #edf2f7;
+      border-radius: 12px;
+      padding: 12px 12px 11px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .warning .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 4px 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.low { background: #dcfce7; color: #166534; }
+    .badge.medium { background: #fef3c7; color: #92400e; }
+    .badge.high { background: #fee2e2; color: #991b1b; }
+
+    .warning p {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .statusline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #fff;
+    }
+
+    .loading, .error {
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .loading { background: #eff6ff; color: #1d4ed8; }
+    .error { background: #fef2f2; color: #b91c1c; }
+
+    @media (max-width: 1024px) {
+      .app { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <div class="app">
+    <form class="window" id="composeForm">
+      <div class="titlebar">
+        <div>Compose</div>
+        <div class="status" id="loadStatus">Loading rules...</div>
+      </div>
+      <div class="compose">
+        <div class="row">
+          <div class="label">From</div>
+          <input class="input" id="fromInput" value="Justin Li &lt;justin@nixsora.com&gt;">
+        </div>
+        <div class="row">
+          <div class="label">To</div>
+          <input class="input" id="toInput" placeholder="recipient@example.com">
+        </div>
+        <div class="row">
+          <div class="label">Reply to</div>
+          <input class="input" id="replyToInput" placeholder="reply-to@example.com">
+        </div>
+        <div class="row">
+          <div class="label">Subject</div>
+          <input class="input" id="subjectInput" placeholder="Subject line">
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="spfSelect">SPF</label>
+            <select id="spfSelect">
+              <option value="pass">pass</option>
+              <option value="fail">fail</option>
+              <option value="unknown" selected>unknown</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dkimSelect">DKIM</label>
+            <select id="dkimSelect">
+              <option value="pass">pass</option>
+              <option value="fail">fail</option>
+              <option value="unknown" selected>unknown</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dmarcSelect">DMARC</label>
+            <select id="dmarcSelect">
+              <option value="pass">pass</option>
+              <option value="fail">fail</option>
+              <option value="unknown" selected>unknown</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="htmlSelect">Body type</label>
+            <select id="htmlSelect">
+              <option value="false" selected>Plain text</option>
+              <option value="true">HTML</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="attachmentsInput">Attachments</label>
+            <input id="attachmentsInput" placeholder="invoice.pdf, image.png">
+          </div>
+          <div class="field">
+            <label for="ruleHint">Mode</label>
+            <input id="ruleHint" value="Preflight warning" readonly>
+          </div>
+        </div>
+
+        <div class="row" style="align-items:start; grid-template-columns: 88px minmax(0,1fr);">
+          <div class="label" style="padding-top:14px;">Message</div>
+          <textarea class="textarea" id="bodyInput" placeholder="Write your message here..."></textarea>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn" id="sendBtn" type="submit" disabled>Send</button>
+          <button class="ghost" type="button" id="loadSafeBtn">Load safe example</button>
+          <button class="ghost" type="button" id="loadRiskyBtn">Load risky example</button>
+          <button class="ghost" type="button" id="clearBtn">Clear</button>
+        </div>
+      </div>
+    </form>
+
+    <aside class="result">
+      <div class="titlebar">
+        <div>Preflight result</div>
+        <div class="status">Live spam-risk check</div>
+      </div>
+      <div class="result-body">
+        <div id="banner" class="loading">Loading your rule files...</div>
+        <div class="scorecard">
+          <div id="scoreBadge" class="score medium">--</div>
+          <div>
+            <p id="headline" class="headline">Waiting for input</p>
+            <p id="subtext" class="subtext">Fill the compose window and click Send to see the warning score.</p>
+          </div>
+        </div>
+
+        <div class="statusline" id="statusLine">
+          <div class="pill">SPF: unknown</div>
+          <div class="pill">DKIM: unknown</div>
+          <div class="pill">DMARC: unknown</div>
+        </div>
+
+        <div class="section">
+          <h3>Warnings</h3>
+          <div id="warnings"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let dataReady = false;
+
+    if (window.Telegram && Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+
+    const form = document.getElementById("composeForm");
+    const loadStatus = document.getElementById("loadStatus");
+    const banner = document.getElementById("banner");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const headline = document.getElementById("headline");
+    const subtext = document.getElementById("subtext");
+    const warningsEl = document.getElementById("warnings");
+    const statusLine = document.getElementById("statusLine");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const els = {
+      from: document.getElementById("fromInput"),
+      to: document.getElementById("toInput"),
+      replyTo: document.getElementById("replyToInput"),
+      subject: document.getElementById("subjectInput"),
+      body: document.getElementById("bodyInput"),
+      attachments: document.getElementById("attachmentsInput"),
+      spf: document.getElementById("spfSelect"),
+      dkim: document.getElementById("dkimSelect"),
+      dmarc: document.getElementById("dmarcSelect"),
+      html: document.getElementById("htmlSelect"),
+    };
+
+    function summarizeReport(report) {
+      const findings = (report.findings || []).slice(0, 5);
+      return {
+        score: report.score,
+        level: report.level,
+        summary: report.summary || [],
+        findings,
+      };
+    }
+
+    function renderReport(report) {
+      banner.className = report.level === "high" ? "error" : report.level === "medium" ? "loading" : "loading";
+      banner.textContent = report.level === "high"
+        ? "High risk: this message is likely to trigger spam filters."
+        : report.level === "medium"
+          ? "Medium risk: review the warnings before sending."
+          : "Low risk: no major spam signals detected.";
+
+      scoreBadge.className = `score ${report.level}`;
+      scoreBadge.textContent = report.score;
+
+      headline.textContent = report.level === "high"
+        ? "Sending is risky"
+        : report.level === "medium"
+          ? "Review before sending"
+          : "Looks clean";
+
+      subtext.textContent = report.summary.join(" ");
+      warningsEl.innerHTML = "";
+
+      if (!report.findings.length) {
+        warningsEl.innerHTML = `<div class="warning"><div class="topline"><strong>No warnings</strong><span class="badge low">low</span></div><p>The message did not trigger any rule-based warnings.</p></div>`;
+      } else {
+        for (const finding of report.findings) {
+          const div = document.createElement("div");
+          div.className = "warning";
+          div.innerHTML = `
+            <div class="topline">
+              <strong>${finding.code.replace(/_/g, " ")}</strong>
+              <span class="badge ${finding.severity}">${finding.severity}</span>
+            </div>
+            <p>${finding.message}</p>
+            <div class="meta">+${finding.points} points</div>
+          `;
+          warningsEl.appendChild(div);
+        }
+      }
+
+      statusLine.innerHTML = `
+        <div class="pill">SPF: ${els.spf.value}</div>
+        <div class="pill">DKIM: ${els.dkim.value}</div>
+        <div class="pill">DMARC: ${els.dmarc.value}</div>
+        <div class="pill">Attachments: ${parseAttachments(els.attachments.value).length || 0}</div>
+      `;
+    }
+
+    function parseAttachments(value) {
+      return String(value || "")
+        .split(",")
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    async function loadRules() {
+      try {
+        const res = await fetch("api/config");
+        const config = res.ok ? await res.json() : {};
+        loadStatus.textContent = config.message || "API ready";
+        banner.className = "loading";
+        banner.textContent = "Ready. Fill the form and click Send.";
+        sendBtn.disabled = false;
+        dataReady = true;
+      } catch (error) {
+        loadStatus.textContent = "API unavailable";
+        banner.className = "error";
+        banner.textContent = "Could not reach the API server.";
+        sendBtn.disabled = false;
+        dataReady = true;
+      }
+    }
+
+    async function getReportFromForm() {
+      const payload = {
+        subject: els.subject.value,
+        body: els.body.value,
+        sender: els.from.value,
+        reply_to: els.replyTo.value,
+        recipient: els.to.value,
+        html: els.html.value === "true",
+        attachments: parseAttachments(els.attachments.value),
+        spf: els.spf.value,
+        dkim: els.dkim.value,
+        dmarc: els.dmarc.value,
+      };
+
+      const response = await fetch("api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        throw new Error("Check request failed");
+      }
+      return summarizeReport(await response.json());
+    }
+
+    function loadSafeExample() {
+      els.to.value = "client@example.com";
+      els.replyTo.value = "reply@example.com";
+      els.subject.value = "Weekly project update";
+      els.body.value = [
+        "Hello John,",
+        "",
+        "Here is the weekly update for your project. We completed the first draft and fixed the login issue.",
+        "I also attached the latest notes for review.",
+        "Please let me know if you want any changes.",
+        "",
+        "Best regards,",
+        "Justin Li"
+      ].join("\n");
+      els.attachments.value = "notes.pdf";
+      els.spf.value = "pass";
+      els.dkim.value = "pass";
+      els.dmarc.value = "pass";
+      els.html.value = "false";
+    }
+
+    function loadRiskyExample() {
+      els.to.value = "list@example.com";
+      els.replyTo.value = "reply@example.com";
+      els.subject.value = "ACT NOW!!!";
+      els.body.value = [
+        "Dear user,",
+        "",
+        "Act now! Limited time offer!!! Click here: https://bit.ly/demo",
+        "This is free and guaranteed. Test message.",
+        "",
+        "Best regards,",
+        "Spam Check"
+      ].join("\n");
+      els.attachments.value = "invoice.zip";
+      els.spf.value = "fail";
+      els.dkim.value = "pass";
+      els.dmarc.value = "fail";
+      els.html.value = "false";
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!dataReady) return;
+      sendBtn.disabled = true;
+      banner.className = "loading";
+      banner.textContent = "Checking message...";
+      getReportFromForm()
+        .then(report => {
+          renderReport(report);
+          if (window.Telegram && Telegram.WebApp && Telegram.WebApp.sendData) {
+            Telegram.WebApp.sendData(JSON.stringify(report));
+          }
+        })
+        .catch(() => {
+          banner.className = "error";
+          banner.textContent = "Could not check the message right now.";
+        })
+        .finally(() => {
+          sendBtn.disabled = false;
+        });
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      els.to.value = "";
+      els.replyTo.value = "";
+      els.subject.value = "";
+      els.body.value = "";
+      els.attachments.value = "";
+      els.spf.value = "unknown";
+      els.dkim.value = "unknown";
+      els.dmarc.value = "unknown";
+      els.html.value = "false";
+      renderReport({ score: 0, level: "low", findings: [], summary: ["Waiting for input."] });
+    });
+
+    document.getElementById("loadSafeBtn").addEventListener("click", loadSafeExample);
+    document.getElementById("loadRiskyBtn").addEventListener("click", loadRiskyExample);
+
+    [els.spf, els.dkim, els.dmarc, els.attachments, els.subject, els.body, els.html].forEach(el => {
+      el.addEventListener("input", () => {
+        if (dataReady) {
+          banner.className = "loading";
+          banner.textContent = "Press Send to check the message.";
+        }
+      });
+      el.addEventListener("change", () => {
+        if (dataReady) {
+          banner.className = "loading";
+          banner.textContent = "Press Send to check the message.";
+        }
+      });
+    });
+
+    loadRules().then(() => {
+      loadSafeExample();
+      renderReport({ score: 0, level: "low", findings: [], summary: ["Ready to check your message."] });
+    });
+  </script>
+</body>
+</html>
